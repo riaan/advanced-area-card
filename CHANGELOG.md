@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.0]
+
 ### Added
 
 - The visual editor and the card's own texts are now translated, in the language Home Assistant is set to (your profile language): Dutch, German, French, Spanish, Italian, Brazilian Portuguese, Polish, Russian, Simplified Chinese, Swedish, Norwegian Bokmål, Danish, Finnish, Czech, Turkish, Ukrainian, Traditional Chinese, Korean, Hungarian, Romanian, Slovak, Slovenian, Greek and Catalan. Other languages keep showing English. Region variants use the closest language (for example `nl-BE` uses Dutch, `pt` uses Brazilian Portuguese, `no` uses Norwegian Bokmål). Names you typed yourself (card title, custom chip name, indicator name, tooltips) are never translated, and nothing changes in saved configurations.
