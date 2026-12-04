@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The visual editor and the card's own texts are now translated, in the language Home Assistant is set to (your profile language): Dutch, German, French, Spanish, Italian, Brazilian Portuguese, Polish, Russian, Simplified Chinese, Swedish, Norwegian Bokmål, Danish, Finnish, Czech, Turkish, Ukrainian, Traditional Chinese, Korean, Hungarian, Romanian, Slovak, Slovenian, Greek and Catalan. Other languages keep showing English. Region variants use the closest language (for example `nl-BE` uses Dutch, `pt` uses Brazilian Portuguese, `no` uses Norwegian Bokmål). Names you typed yourself (card title, custom chip name, indicator name, tooltips) are never translated, and nothing changes in saved configurations.
+- The built-in chip names (Lights, Temperature, Humidity, Music, Lux), the fallback title "Area", and the messages "Loading area registry…" and "No visible chips configured for this area." follow the language as well.
+- Counts in the editor ("3 entities", "2 extra conditions") follow the plural rules of each language.
+
+**Behaviour change:** none for English users. In another language, the editor, the default chip names and the card's `aria-label`s are now shown in that language.
+
 ## [1.1.0]
 
 ### Added

@@ -153,6 +153,12 @@ The card, every chip and every indicator can have a **tap** and a **hold** actio
 
 Under `styling` you can hide the title or icon, set their colours and tweak sizes and spacing in pixels: title size, icon size, chip margin / gap / padding / min width / radius / icon and text size, indicator gap / size / radius / icon size. Anything you leave empty uses the built-in default.
 
+### Languages
+
+The visual editor and the card's own texts follow the language of your Home Assistant profile. Available languages: English, Dutch, German, French, Spanish, Italian, Brazilian Portuguese, Polish, Russian, Simplified Chinese, Swedish, Norwegian Bokmål, Danish, Finnish, Czech, Turkish, Ukrainian, Traditional Chinese, Korean, Hungarian, Romanian, Slovak, Slovenian, Greek and Catalan. Any other language shows English. Text you type yourself (title, custom chip names, indicator names, tooltips) is shown as typed.
+
+Found a wrong or awkward translation, or want to add a language? Open an issue or a pull request: the texts live in the `TRANSLATIONS` block at the end of `dist/advanced-area-card.js`, one block per language with the English text as key. `npm run check:translations` checks that every language is complete.
+
 ### Dashboards and accessibility
 
 - **Sections view**: the card is full width by default, can be resized down to half a section, and its height follows its content.
