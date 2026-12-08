@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Double tap action (`double_tap_action`) for the card, every chip and every indicator; a double click with a mouse counts as a double tap. In the editor: "Double tap action", next to the tap and hold actions. Like those, a chip or indicator whose double tap action is `none` uses the card's. On keyboard, a card header whose only action is the double tap action runs it with Enter or Space.
+
+**Behaviour change:** none unless you set a double tap action. Where one applies, a single tap waits 250 ms for a possible second tap before running the tap action. The editor now saves `double_tap_action: { action: none }` next to the other actions.
+
 ## [1.2.0]
 
 ### Added
