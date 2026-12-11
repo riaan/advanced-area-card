@@ -8,7 +8,7 @@ A Home Assistant dashboard card that shows **one or more areas at a glance**: th
 - **Knows your areas.** Entities are found through the area, device and entity registries: add a light to the area in Home Assistant and the card follows, without a reload.
 - **Chips for any entity.** Besides the five ready-made chips, build your own: average CO2, total power, number of open windows, … from any entities.
 - **Rule-based indicators.** Show an icon only when a rule is true, with optional delay, animation, badge, tooltip and value-dependent looks.
-- **Home Assistant actions.** Tap and hold actions use Home Assistant's own action editor and handler (more-info, toggle, navigate, URL, perform action, assist), so confirmations and service targets behave like on built-in cards.
+- **Home Assistant actions.** Tap, hold and double tap actions use Home Assistant's own action editor and handler (more-info, toggle, navigate, URL, perform action, assist), so confirmations and service targets behave like on built-in cards.
 - **Fits your dashboard.** Follows your theme (light / dark), works with `card-mod`, and resizes in the Sections view.
 - **Light and accessible.** One JavaScript file with no dependencies, re-renders only when something the card watches changes, works with the keyboard and screen readers, and respects "reduce motion".
 
@@ -68,7 +68,7 @@ HACS (or Settings → Marketplace on 2026.11 and newer) shows an update when a n
 - Area **icon and name** come from the area registry. Override either with `icon` / `title`.
 - **Multiple areas** in one card (`areas`): chips and indicators combine all selected areas. The name and icon come from the first area unless overridden.
 - `icon_style`: `plain` or `boxed`.
-- Card-level `tap_action` and `hold_action`, see [Actions](#actions).
+- Card-level `tap_action`, `hold_action` and `double_tap_action`, see [Actions](#actions).
 
 ### Summary chips
 
@@ -138,14 +138,15 @@ Small icons in the top-right that appear when something is going on. Each indica
 - **Display**: icon, colour, size and icon size, animation (`none`, `pulse`, `spin`, `blink`, `bounce`, `shake`, with speed), a badge with text and colour, a tooltip, and what to do when inactive (`hide`, `dim` with opacity, or `show`).
 - **Display overrides** — change icon, colour, animation, … depending on the value, e.g. a fan that spins faster with its percentage or a temperature sensor that turns red above 25 °C.
 - Tooltip and badge text support `{{entity}}`, `{{state}}`, `{{value}}` and `{{attr.name}}`.
-- Tap and hold actions per indicator, reorderable in the editor.
+- Tap, hold and double tap actions per indicator, reorderable in the editor.
 
 ### Actions
 
-The card, every chip and every indicator can have a **tap** and a **hold** action. They are edited with Home Assistant's own action editor and run by Home Assistant itself, so they work like on built-in cards: `more-info`, `toggle`, `navigate`, `url`, `perform-action` (with target and data), `assist` and `none`.
+The card, every chip and every indicator can have a **tap**, a **hold** and a **double tap** action (a double click with a mouse). They are edited with Home Assistant's own action editor and run by Home Assistant itself, so they work like on built-in cards: `more-info`, `toggle`, `navigate`, `url`, `perform-action` (with target and data), `assist` and `none`.
 
 - `more-info` and `toggle` on a chip or indicator act on its first entity. You can choose another entity in the editor.
-- **"None" means "use the card's action".** If a chip's or indicator's tap or hold action is `none`, a press on it runs the card's tap or hold action instead (tap and hold are decided separately). So a card that navigates to a room dashboard also navigates when you tap one of its chips, unless the chip has an action of its own. Note that this includes hold: a card hold action also runs when you hold a chip that has no hold action of its own.
+- **"None" means "use the card's action".** If a chip's or indicator's tap, hold or double tap action is `none`, a press on it runs the card's action for that gesture instead (each gesture is decided separately). So a card that navigates to a room dashboard also navigates when you tap one of its chips, unless the chip has an action of its own. Note that this includes hold: a card hold action also runs when you hold a chip that has no hold action of its own.
+- **Double tap delays the single tap a little.** When a chip, indicator or the card has a double tap action (its own or the card's), a single tap on it waits 250 ms to see whether a second tap follows before its tap action runs. Without a double tap action, taps run at once as before. A card double tap action therefore makes every chip without its own double tap action wait too.
 - Confirmations (`confirmation:` in YAML) are supported because Home Assistant runs the action.
 - Configs written for older versions (`call-service` with `service`, `service_data`, `entity_id`) keep working and are converted when loaded.
 
@@ -162,7 +163,7 @@ Found a wrong or awkward translation, or want to add a language? Open an issue o
 ### Dashboards and accessibility
 
 - **Sections view**: the card is full width by default, can be resized down to half a section, and its height follows its content.
-- **Keyboard and screen readers**: Tab to a chip or indicator and press Enter or Space for its tap action. Chips and indicators have accessible names. When the card has a tap or hold action, the header (area icon and name) becomes focusable too: press Enter or Space on it to run the card's tap action (or its hold action when that is the only one). **Hold actions** have keyboard shortcuts too: Shift+Enter, Shift+Space, the context-menu key or Shift+F10 on a focused chip, indicator or card header runs its hold action (chips and indicators without one use the card's, like a long press).
+- **Keyboard and screen readers**: Tab to a chip or indicator and press Enter or Space for its tap action. Chips and indicators have accessible names. When the card has a tap or hold action, the header (area icon and name) becomes focusable too: press Enter or Space on it to run the card's tap action (or its hold or double tap action when that is the only one). **Hold actions** have keyboard shortcuts too: Shift+Enter, Shift+Space, the context-menu key or Shift+F10 on a focused chip, indicator or card header runs its hold action (chips and indicators without one use the card's, like a long press).
 - **Reduced motion**: indicator animations are switched off when your system asks for reduced motion.
 
 ## Configuration
@@ -233,7 +234,7 @@ chips:
 | `areas`               | List of area ids. (A single `area: id` from older configs still works.) |
 | `title`, `icon`       | Override the area name / icon.                                       |
 | `icon_style`          | `plain` (default) or `boxed`.                                        |
-| `tap_action`, `hold_action` | Home Assistant action config, see [Actions](#actions).         |
+| `tap_action`, `hold_action`, `double_tap_action` | Home Assistant action config, see [Actions](#actions). |
 | `chips`               | List of chips, see below.                                            |
 | `activity_indicators` | List of indicators, see below.                                       |
 | `styling`             | Sizes, colours and visibility of title and icon, chips and indicators. |
@@ -252,7 +253,7 @@ chips:
 | `thresholds`                  | temperature, humidity, lux, numeric `custom` | List of `{ value, color, icon }`, lowest first. For temperature the values are in the displayed unit. |
 | `temperature_unit`            | `temperature` | `auto` (default: follow Home Assistant's unit system), `°C` or `°F`. |
 | `name`, `mode`, `aggregation`, `attribute`, `unit`, `decimals`, `count_operator`, `count_value` | `custom` | See [Custom chips](#custom-chips). |
-| `tap_action`, `hold_action`   | all         | Actions, see [Actions](#actions).                                    |
+| `tap_action`, `hold_action`, `double_tap_action` | all | Actions, see [Actions](#actions).                       |
 
 ### Indicator options
 
@@ -263,7 +264,7 @@ chips:
 | `and_if`              | Extra rules that must also be true.                                            |
 | `for_duration`        | Seconds the rule must hold before the indicator shows.                         |
 | `display`             | Icon, colour, size, animation, badge, tooltip, inactive behaviour and `display_overrides`. |
-| `tap_action`, `hold_action` | Actions, see [Actions](#actions).                                        |
+| `tap_action`, `hold_action`, `double_tap_action` | Actions, see [Actions](#actions).                   |
 
 ## Troubleshooting
 
