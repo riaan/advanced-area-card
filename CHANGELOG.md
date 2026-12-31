@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The lights chip now counts the lights in a light group (Hue rooms and zones, Home Assistant light groups) instead of counting the group as one light (issue #4, reported by misc-brabs). Pick only the group and the chip shows how many of its lights are on, follows lights added to or removed from the group, and still runs its actions on the group. "Use actual light colors" averages the lights in the group.
+- The message "No visible chips configured for this area." is less prominent: it lines up with the rest of the card, takes less space and uses a softer text colour.
+
+### Fixed
+
+- A light that is both in a group and in the area (or in the chip's entity list) was counted twice: once itself and once through its group.
+
+**Behaviour change:** the number on a lights chip can change when the area or the chip's entity list contains a light group. Groups that do not list their lights (for example on a first-generation Hue bridge) still count as one light.
+
 ## [1.3.0]
 
 ### Added

@@ -76,11 +76,13 @@ Small pills under the header that summarise the area. Five are ready-made:
 
 | Chip          | Shows                                                                          | Colour                                          |
 | ------------- | ------------------------------------------------------------------------------ | ----------------------------------------------- |
-| `lights`      | number of lights that are `on`                                                 | active / inactive colour, or the average light colour (`use_light_color`) |
+| `lights`      | number of lights that are `on`; a light group counts the lights in it          | active / inactive colour, or the average light colour (`use_light_color`) |
 | `temperature` | average of temperature sensors and `climate` entities with `current_temperature` | threshold colours and icons, shown in Home Assistant's unit system (°C or °F) |
 | `humidity`    | average of humidity sensors and `climate` entities with `current_humidity`     | threshold colours and icons                     |
 | `music`       | number of media players that are `playing`, `buffering` or `on`                | active / inactive colour                        |
 | `lux`         | average of illuminance sensors                                                 | threshold colours and icons                     |
+
+**Light groups** (Hue rooms and zones, Home Assistant light groups) count as the lights in them, and a light that is also in a group is counted once. So you can pick just the group: the chip shows how many of its lights are on, actions run on the group, and lights you add to the group later are included. A group that does not tell Home Assistant which lights it has (for example on a first-generation Hue bridge) counts as one light.
 
 **Options for every chip**
 

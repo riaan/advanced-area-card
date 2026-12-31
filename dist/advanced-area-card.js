@@ -904,6 +904,30 @@ function pickChipEntityIds(hass, registry, areaIds, chip, cachedAreaEntityIds) {
   });
 }
 
+// The lights a light group consists of; empty for a plain light. Hue rooms and
+// zones and HA's own light groups list them in `entity_id`, other integrations
+// in `group_entities`.
+function getLightGroupMembers(hass, entityId) {
+  if (!entityId.startsWith("light.")) return [];
+  const attributes = hass.states[entityId]?.attributes;
+  const members = [attributes?.entity_id, attributes?.group_entities].find(Array.isArray) || [];
+  return members.filter((id) => id !== entityId && String(id).startsWith("light.") && hass.states[id]);
+}
+
+// Replaces light groups (also nested ones) by their lights, each light once.
+// A group without known members stays in the list as a single light.
+function expandLightGroups(hass, entityIds) {
+  const seen = new Set(entityIds);
+  const lights = [];
+  // A Set also iterates over the members added during the loop.
+  for (const entityId of seen) {
+    const members = getLightGroupMembers(hass, entityId);
+    if (!members.length) lights.push(entityId);
+    for (const id of members) seen.add(id);
+  }
+  return lights;
+}
+
 // Averages the rgb_color attribute of all "on" lights into a single
 // representative color string. Returns null when no lights report a
 // color — the caller should fall back to the default/custom color.
@@ -1007,14 +1031,16 @@ function buildChipModel(hass, registry, config, chip, cachedAreaEntityIds) {
   }
 
   if (chip.type === "lights") {
-    const onCount = entityIds.filter((entityId) => hass.states[entityId]?.state === "on").length;
+    // `entityIds` in the model keeps the groups: actions run on what was chosen.
+    const lightIds = expandLightGroups(hass, entityIds);
+    const onCount = lightIds.filter((entityId) => hass.states[entityId]?.state === "on").length;
     const active = onCount > 0;
     let color;
     if (!active) {
       color = base.mutedColor;
     } else if (chip.use_light_color) {
       // Average the actual light colors; fall back to custom or default.
-      color = averageLightColor(hass, entityIds) || chip.active_color || definition.activeColor || "#f5c542";
+      color = averageLightColor(hass, lightIds) || chip.active_color || definition.activeColor || "#f5c542";
     } else {
       color = chip.active_color || definition.activeColor || "#f5c542";
     }
@@ -2284,15 +2310,19 @@ class AdvancedAreaCard extends HTMLElement {
       return null;
     }
     const changed = new Set();
-    for (const id of this._watchedExplicit) {
+    // Lights in a watched group count too, also when they are not in the area.
+    const groupMembers = new Set();
+    const check = (id) => {
       if (prevStates[id] !== hass.states[id]) changed.add(id);
-    }
+      for (const member of getLightGroupMembers(hass, id)) groupMembers.add(member);
+    };
+    for (const id of this._watchedExplicit) check(id);
     const areaEntities = this._ensureWatchedAreaEntities();
     if (areaEntities) {
-      for (const id of areaEntities) {
-        if (prevStates[id] !== hass.states[id]) changed.add(id);
-      }
+      for (const id of areaEntities) check(id);
     }
+    // Also visits members of nested groups, added during the loop.
+    for (const id of groupMembers) check(id);
     return changed;
   }
 
@@ -3220,10 +3250,14 @@ class AdvancedAreaCard extends HTMLElement {
         font-weight: 600;
         letter-spacing: 0.01em;
       }
-      .state,
-      .state-empty {
+      .state {
         padding: 20px;
         color: var(--secondary-text-color);
+      }
+      /* Inside .card-shell, which has its own padding (.state is not). */
+      .state-empty {
+        color: var(--disabled-text-color);
+        line-height: normal;
       }
       .preview-banner {
         display: inline-block;
